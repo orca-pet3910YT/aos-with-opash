@@ -30,9 +30,9 @@
 #include <string.h>
 #include <vmm.h>
 
-/* Symbols injected by objcopy from the embedded aosh.bin payload */
-extern char _binary_aosh_bin_start[];
-extern char _binary_aosh_bin_end[];
+/* Symbols injected by objcopy from the embedded opash.bin payload */
+extern char _binary_opash_bin_start[];
+extern char _binary_opash_bin_end[];
 
 // Simple hex printer for serial debug
 static void print_hex(const char* prefix, uintptr_t value) {
@@ -98,7 +98,7 @@ void userspace_run(void) {
     process_set_current_identity("aosh", TASK_TYPE_SHELL, PRIORITY_NORMAL, 3);
 
     /* --- Compute embedded binary size --- */
-    size_t bin_size = (size_t)(_binary_aosh_bin_end - _binary_aosh_bin_start);
+    size_t bin_size = (size_t)(_binary_opash_bin_end - _binary_opash_bin_start);
     size_t code_pages = (bin_size + PAGE_SIZE - 1) / PAGE_SIZE;  /* round up to pages */
     
     /* Add extra pages for BSS segment (static uninitialized data like history arrays)
@@ -133,7 +133,7 @@ void userspace_run(void) {
 
     /* --- Step 2: Copy the shell binary --- */
     memset((void*)(uintptr_t)user_code_addr, 0, code_alloc);
-    memcpy((void*)(uintptr_t)user_code_addr, _binary_aosh_bin_start, bin_size);
+    memcpy((void*)(uintptr_t)user_code_addr, _binary_opash_bin_start, bin_size);
     serial_puts("Shell binary copied to user pages.\n");
 
     /* --- Step 3: Allocate user stack --- */

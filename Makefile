@@ -78,11 +78,11 @@ DISK_IMG = disk.img
 # === Userspace binary build ===
 UBIN_DIR = ubin
 UBIN_CFLAGS = $(ARCH_CFLAGS) -ffreestanding -nostdlib -fno-pic -fno-pie -O2 -Wall -Wextra
-AOSH_SRC = $(UBIN_DIR)/aosh.c
-AOSH_OBJ = $(BUILD_DIR)/ubin/aosh.o
-AOSH_ELF = $(BUILD_DIR)/ubin/aosh.elf
-AOSH_BIN = $(BUILD_DIR)/ubin/aosh.bin
-AOSH_PAYLOAD = $(BUILD_DIR)/ubin/aosh_payload.o
+AOSH_SRC = $(UBIN_DIR)/opash.c
+AOSH_OBJ = $(BUILD_DIR)/ubin/opash.o
+AOSH_ELF = $(BUILD_DIR)/ubin/opash.elf
+AOSH_BIN = $(BUILD_DIR)/ubin/opash.bin
+AOSH_PAYLOAD = $(BUILD_DIR)/ubin/opash_payload.o
 
 # === Bootloader binary embedding (written by in-OS installer) ===
 BOOTLOADER_SRC_DIR = bootloader

@@ -1,17 +1,16 @@
 /*
  * === AOS HEADER BEGIN ===
- * ubin/aosh.c
+ * ubin/opash.c
  * Copyright (c) 2024 - 2026 Aarav Mehta and aOS Contributors
  * Licensed under CC BY-NC 4.0
- * aOS Version : 0.9.0
+ * aOS Version : 0.9.2
  * === AOS HEADER END ===
  */
 
 /*
- * aosh - aOS Shell (Ring 3 Userspace Shell)
- *
- * Runs entirely in CPU ring 3. All kernel interactions go through INT 0x80 syscalls.
- * Compiled as a standalone flat binary at 0x08048000.
+ * opash - orca's Primitive aOS Shell
+ * Made by orca.pet3910YT
+ * Compiled as an ELF binary at 0x08048000.
  */
 
 #include <stdint.h>
@@ -875,15 +874,16 @@ static void show_prompt(void) {
     u_getuser(user, 64);
     u_getcwd(cwd, 256);
     u_gethomedir(home, 128);
-
-    u_setcolor(0x0A);  /* light green */
+    u_setcolor(0x0F);
     u_putchar('[');
+    u_setcolor(0x09);  /* bright blue */
     u_puts(user);
-    u_puts("@aOS:");
-
-    u_setcolor(0x0B);  /* cyan */
-    
-    /* If in home directory, display ~ */
+    u_putchar('@');
+    u_puts("aOS");
+    u_setcolor(0x0E);
+    u_putchar(':');
+    u_setcolor(0x0D);  /* pink */
+    /* If in home directory, display ~ (typical home dir sign) */
     int home_len = u_strlen(home);
     if (u_strncmp(cwd, home, home_len) == 0) {
         u_putchar('~');
@@ -895,86 +895,46 @@ static void show_prompt(void) {
         u_puts(cwd);
     }
 
-    u_setcolor(0x0A);
+    u_setcolor(0x0F);
     u_putchar(']');
 
     if (u_isroot()) {
-        u_setcolor(0x0C);  /* light red */
         u_puts("# ");
     } else {
-        u_setcolor(0x0A);
         u_puts("$ ");
     }
 
-    u_setcolor(0x0F);  /* white */
+    u_setcolor(0x07);  /* white */
 }
 
 /*
  * ENTRY POINT
-*/
+ */
 
 __attribute__((section(".text.entry")))
 void _start(void) {
-    char version[16];
-    u_getversion(version, 16);
-    
-    while (1) {
-        /* === Login === */
-        u_clear();
-        u_setcolor(0x0F);
+    char aos_ver[16];
+    u_getversion(aos_ver, 16);
+    for (;;) {
         do_login();
-
-        /* === Load History === */
-        load_history();
-
-        /* === Banner === */
-        u_clear();
-        
-        /* Display ASCII art banner */
-        u_setcolor(0x02);  /* green */
-        u_puts("         ___  ____  \n");
-        u_puts("   __ _ / _ \\/ ___| \n");
-        u_puts("  / _` | | | \\___ \\ \n");
-        u_puts(" | (_| | |_| |___) |\n");
-        u_puts("  \\__,_|\\___/|____/ \n");
-        u_puts("                    \n");
-        u_setcolor(0x0F);  /* white */
-        u_puts("aosh - running on The aOS Kernel\n");
-        //u_puts("aos kernel version: ");
-        //u_puts(version);
-        // u_puts("\n");
-        
-        /* Display information about unformatted disk if detected */
-        if (u_getunformatted()) {
-            u_setcolor(0x0E);  /* yellow */
-            u_puts("[INFO] Unformatted disk detected!\n");
-            u_setcolor(0x0F);  /* white */
-            u_puts("To use the disk for persistent storage, run the 'format' command.\n");
-            u_puts("Note: This will prepare the disk with the SimpleFS filesystem.\n\n");
-        }
-
-        /* === Command Loop === */
-        char line[256];
-
-        while (1) {
-            show_prompt();
-
-            int n = read_input_ex(line, 256);
-            if (n < 0) continue;   /* Ctrl+C */
-            if (n == 0) continue;  /* empty */
-
-            /* Add to history */
-            add_to_history(line);
-
-            /* --- Shell builtins --- */
-            if (u_strcmp(line, "exit") == 0 || u_strcmp(line, "logout") == 0) {
-                u_logout();
-                u_clear();
-                break;  /* back to login */
+        //u_puts("Testing orca.pet's shitty code.\nHello, World!\n");
+        load_history(); // loads the history file
+        u_puts("orca's Primitive aOS Shell (opash) 1.0 Beta on aOS\n");
+        u_puts("You're on aOS ");
+        u_puts(aos_ver);
+        u_puts(". Exciting\n");
+        for (;;) {
+            show_prompt(); // this is the system prompt.
+            char command[256];
+            int errno = read_input_ex(command, 255); // 255 for safety. better not overflow
+            if (errno <= 0) continue;
+            add_to_history(command);
+            if (u_strcmp(command, "exit") == 0 || u_strcmp(command, "logout") == 0) {
+                u_logout(); u_clear(); break;
             }
-
-            /* --- Dispatch to kernel --- */
-            u_kcmd(line);
+            u_kcmd(command);
         }
     }
 }
+
+
